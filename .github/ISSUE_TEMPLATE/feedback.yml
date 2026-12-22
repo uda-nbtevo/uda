@@ -1,0 +1,12 @@
+name: Mistake or idea
+description: Something on this page is wrong, or you have an idea for UDA
+body:
+  - type: markdown
+    attributes:
+      value: "**Never post your VIN, passwords or files from your head unit here.**"
+  - type: textarea
+    id: text
+    attributes:
+      label: What would you like to tell us?
+    validations:
+      required: true

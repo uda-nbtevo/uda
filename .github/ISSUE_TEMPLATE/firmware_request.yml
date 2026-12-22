@@ -1,0 +1,48 @@
+name: Request UDA for my car
+description: Tell us which car you would like UDA Drive on
+title: "Request: "
+labels: ["firmware"]
+body:
+  - type: markdown
+    attributes:
+      value: "Your answers show us which cars to test next. This page is public. **Never post your VIN, passwords or files from your head unit here.**"
+  - type: input
+    id: car
+    attributes:
+      label: Car, engine and year
+      placeholder: F80 M3, S55, 2017
+    validations:
+      required: true
+  - type: dropdown
+    id: menu
+    attributes:
+      label: iDrive menu
+      options:
+        - iDrive 6 (ID6)
+        - iDrive 5 (ID5)
+        - I don't know
+    validations:
+      required: false
+  - type: input
+    id: firmware
+    attributes:
+      label: Head unit firmware
+      description: Leave this empty if you don't know it.
+      placeholder: NBTevo_K17052I
+    validations:
+      required: false
+  - type: input
+    id: gearbox
+    attributes:
+      label: Gearbox
+      placeholder: DCT, automatic or manual
+  - type: dropdown
+    id: testing
+    attributes:
+      label: Would you like to help test?
+      options:
+        - "Yes"
+        - Maybe later
+        - "No"
+    validations:
+      required: false

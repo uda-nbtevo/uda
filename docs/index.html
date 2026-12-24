@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>UDA result</title>
+<meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="uda-logo.svg">
+<style>
+@font-face{font-family:UDA;src:url(BarlowCondensed-SemiBold.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#0c0e11;color:#f2f4f7;font:20px UDA,sans-serif;text-align:center}
+main{height:100dvh;display:flex;flex-direction:column;align-items:center}img{flex:1;min-height:0;max-width:100%;object-fit:contain}#knoppen{display:flex;gap:8px;padding:10px;width:100%;max-width:560px}[hidden]{display:none!important}p{margin:auto;padding:20px}
+button{flex:1;font:22px UDA,sans-serif;min-height:52px;padding:8px;border-radius:8px;border:1px solid #5c626b;background:#1c2026;color:#fff}button:not([hidden]):first-child,#deel[hidden]+button{background:#0b78d0;border-color:#0b78d0}
+</style></head><body><main><img id="kaart" alt="UDA result card"><p id="fout" hidden></p>
+<div id="knoppen"><button id="deel" hidden>Share</button><button id="beeld">Save image</button><button id="pdf">Save PDF</button></div></main>
+<script>
+{
+// The result is in the link behind #, so the browser never sends it to the server.
+// d1-<0-100>-<100-200>-<0-200>-<201 m>-<402 m>   tenths of a second, 0 = not measured
+// b1-<100-0 in m>-<time in tenths of a second>   braking, time 0 = not known
+// p1-<hp>-<Nm>-<margin %>-<ways>-<intake C>-<hPa>-<map>-<curve: hp/2 as 2 base 36 digits per point, 2700 rpm and up, step 250>
+//    intake: m5 = -5, x = not known; hPa: x = not known
+// always followed by -<ddmmyyhhmm>-<model>-<paint>-<roof>
+const $=i=>document.getElementById(i), W=1080, H=1920, BOVEN=222;   // 9:16; top 14% and bottom 20% stay empty for story buttons
+const wit='#f2f4f7', titel='#d8dce2', grijs='#b4bac4', blauw='#3aaeea', lijn='#2a2e35';
+const tiende=n=>(n/10).toFixed(1).replace('.',','), punt=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
+function lees(h){
+  const p=h.replace(/^#/,'').split('-'), s=p[0], tel={d1:5,b1:2,p1:8}[s]||0;
+  if(!tel||p.length!==tel+5) return null;
+  const v=p.slice(1,tel+1), [t,model,lak,dak]=p.slice(tel+1);
+  if(!/^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])\d\d([01]\d|2[0-3])[0-5]\d$/.test(t)||![model,lak,dak].every(x=>/^[A-Za-z0-9]{1,6}$/.test(x))) return null;
+  const r={s,datum:`${t.slice(0,2)}/${t.slice(2,4)}/20${t.slice(4,6)}`,uur:`${t.slice(6,8)}:${t.slice(8)}`,auto:`${model}-${lak}-${dak}`};
+  if(s==='d1'){ if(!v.every(x=>/^\d{1,4}$/.test(x))) return null; r.tijd=v.map(Number); return r.tijd.some(Boolean)?r:null; }
+  if(s==='b1'){ if(!v.every(x=>/^\d{1,3}$/.test(x))||!+v[0]) return null; r.rem=v.map(Number); return r; }
+  if(!v.slice(0,4).every(x=>/^\d{1,4}$/.test(x))||!/^(m?\d{1,3}|x)$/.test(v[4])||!/^(\d{3,4}|x)$/.test(v[5])||!/^[A-Z0-9]{1,8}$/.test(v[6])||!/^([a-z0-9]{2}){2,60}$/.test(v[7])) return null;
+  [r.hp,r.nm,r.marge,r.ritten]=v.map(Number); r.graden=v[4]==='x'?null:Number(v[4].replace('m','-')); r.hpa=v[5]==='x'?null:Number(v[5]); r.map=v[6].replace(/^MAP(?=.)/,'MAP ');
+  r.lijn=v[7].match(/../g).map(x=>parseInt(x,36)*2); return r;
+}
+const beeld=src=>new Promise(k=>{const i=new Image();i.onload=()=>k(i);i.onerror=()=>k(null);i.src=src});
+async function teken(r){
+  await document.fonts.load('40px UDA');
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const t=(s,px,py,g,kl,al='left')=>{x.font=g+'px UDA';x.fillStyle=kl;x.textAlign=al;x.fillText(s,px,py)};
+  const streep=y=>{x.fillStyle=lijn;x.fillRect(70,y,W-140,2)};
+  x.fillStyle='#0c0e11'; x.fillRect(0,0,W,H);
+  const gl=x.createRadialGradient(W/2,640,60,W/2,640,980); gl.addColorStop(0,'#1d242d'); gl.addColorStop(1,'#0c0e11'); x.fillStyle=gl; x.fillRect(0,0,W,H);
+  x.translate(0,BOVEN);
+  const [logo,auto]=await Promise.all([beeld('uda-logo.svg'),beeld('cars/'+r.auto+'.webp').then(a=>a||beeld('cars/std-STD-BODY.webp'))]);
+  if(logo) x.drawImage(logo,70,66,252,52);
+  t(r.s==='p1'?'DYNO':'DRAG',344,118,38,grijs); t(r.datum,W-70,118,44,titel,'right'); streep(154);
+  const y0=r.s==='p1'?176:196, aw=r.s==='p1'?640:860;
+  if(auto) x.drawImage(auto,(W-aw)/2,y0,aw,aw*.462);
+  if(r.s!=='p1'){
+    const n=r.rem?[['100-0 km/h',r.rem[0]],['TIME',r.rem[1]]].filter(a=>a[1]):['0-100 km/h','100-200 km/h','0-200 km/h','201 m','402 m'].map((a,i)=>[a,r.tijd[i]]).filter(a=>a[1]);
+    t(n[0][0],70,754,64,titel); t(r.rem?'m':'s',W-70,754,72,titel,'right'); t(r.rem?r.rem[0]:tiende(n[0][1]),W-(r.rem?134:112),754,190,wit,'right'); streep(804);
+    n.slice(1).forEach((a,i)=>{const y=890+i*100;t(a[0],70,y,54,titel);t(tiende(a[1])+' s',W-70,y,70,wit,'right')});
+  }else{
+    t('POWER',70,540,40,grijs); t(r.hp,70,660,140,wit); let b=x.measureText(r.hp).width; t('hp',84+b,660,60,titel);
+    t('TORQUE',590,540,40,grijs); t(r.nm,590,660,140,wit); b=x.measureText(r.nm).width; t('Nm',604+b,660,60,titel);
+    const nm=r.lijn.map((p,i)=>p*7023.5/(2700+i*250)), top=Math.ceil(Math.max(...nm,...r.lijn)*1.05/200)*200;
+    const X=i=>130+i*(W-250)/(r.lijn.length-1), Y=v=>1050-v/top*320;
+    for(let v=0;v<=top;v+=200){x.fillStyle=lijn;x.fillRect(130,Y(v),W-250,2);t(v,112,Y(v)+11,32,grijs,'right')}
+    for(let n=3000;n<=2700+(r.lijn.length-1)*250;n+=1000) t(punt(n),X((n-2700)/250),1096,32,grijs,'center');
+    for(const [l,k,b] of [[nm,titel,5],[r.lijn,blauw,8]]){x.beginPath();l.forEach((v,i)=>x.lineTo(X(i),Y(v)));x.strokeStyle=k;x.lineWidth=b;x.lineJoin='round';x.stroke()}
+    const e=r.lijn.length-1, ya=Y(nm[e]), yb=Y(r.lijn[e]), m=(ya+yb)/2; t('Nm',W-106,(yb-ya<40?m-20:ya)+12,36,titel); t('hp',W-106,(yb-ya<40?m+20:yb)+12,36,blauw);
+    streep(1126); t(r.map,70,1196,52,wit); t('+/- '+r.marge+' %',W/2,1196,52,wit,'center'); t([r.graden===null?'':r.graden+' °C',r.hpa===null?'':punt(r.hpa)+' hPa'].filter(Boolean).join(' · '),W-70,1196,52,wit,'right');
+  }
+  streep(1262); t(r.s!=='p1'?'MEASURED BY THE CAR':'ESTIMATED AT THE WHEELS'+(r.ritten===2?', BOTH WAYS':', ONE WAY'),70,1312,34,grijs); t(r.uur,W-70,1312,34,grijs,'right');
+  return c;
+}
+const blob=(c,s)=>new Promise(k=>c.toBlob(k,s,.93));
+async function pdf(c){            // one page with the card as JPEG
+  const j=new Uint8Array(await (await blob(c,'image/jpeg')).arrayBuffer()), e=new TextEncoder(), d=[], o=[]; let n=0;
+  const w=s=>{const b=typeof s==='string'?e.encode(s):s;d.push(b);n+=b.length}, ob=(i,s)=>{o[i]=n;w(`${i} 0 obj\n${s}`)};
+  w('%PDF-1.4\n'); ob(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n'); ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+  ob(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 432 768]/Resources<</XObject<</K 4 0 R>>>>/Contents 5 0 R>>\nendobj\n');
+  ob(4,`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`); w(j); w('\nendstream\nendobj\n');
+  const s='q 432 0 0 768 0 0 cm /K Do Q'; ob(5,`<</Length ${s.length}>>\nstream\n${s}\nendstream\nendobj\n`);
+  const x=n; w('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(o[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(d,{type:'application/pdf'});
+}
+function bewaar(b,naam){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=naam;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+async function toon(){
+  const r=lees(location.hash); $('fout').textContent=location.hash.length>1?'This code is not complete. Scan it again.':'Open a run in UDA Drag or UDA Dyno, choose QR CODE and scan it with your phone.'; $('fout').hidden=!!r; $('kaart').hidden=$('knoppen').hidden=!r; if(!r) return;
+  const c=await teken(r), naam='UDA-'+(r.s==='p1'?'Dyno':'Drag')+'-'+r.datum.split('/').reverse().join('')+'-'+r.uur.replace(':','');
+  const png=await blob(c,'image/png'), f=new File([png],naam+'.png',{type:'image/png'}); $('kaart').src=URL.createObjectURL(png);
+  $('beeld').onclick=()=>bewaar(png,naam+'.png'); $('pdf').onclick=async()=>bewaar(await pdf(c),naam+'.pdf');
+  $('deel').hidden=!(navigator.canShare&&navigator.canShare({files:[f]})); $('deel').onclick=()=>navigator.share({files:[f]}).catch(()=>{});
+}
+addEventListener('hashchange',toon); toon();
+}
+</script></body></html>

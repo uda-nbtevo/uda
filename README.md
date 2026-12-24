@@ -11,8 +11,8 @@ UDA is a family of apps for the factory screen of a BMW with iDrive 6 (ID6) on t
 | App | What it does | Status |
 |---|---|---|
 | **[UDA Drive](UDA-DRIVE.md)** | Live data while you drive | Early build runs in our F80 M3 |
-| **[UDA Tools](#uda-tools)** | Your car in the UDA apps, effects and accent colour in iDrive | Early build runs in our F80 M3 |
-| [UDA Service](#in-development), [UDA Garage](#in-development), [UDA Drag](#in-development), [UDA Dyno](#in-development), [UDA Drift](#in-development), [UDA Lights](#in-development) | See below | In development, not tested in a car yet |
+| **[UDA Tools](#uda-tools)** | Your car, effects and iDrive colour | Early build runs in our F80 M3 |
+| [UDA Service](#uda-service), [UDA Garage](#uda-garage), [UDA Drag](#uda-drag), [UDA Dyno](#uda-dyno), [UDA Drift](#uda-drift), [UDA Lights](#uda-lights) | See below | In development, not tested in a car yet |
 
 ## UDA Drive
 
@@ -26,35 +26,69 @@ UDA is a family of apps for the factory screen of a BMW with iDrive 6 (ID6) on t
 
 **Make it yours.** Four things you can do from the iDrive screen:
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="images/tools-car.png" alt="UDA Tools with an M4 F82 in San Marino Blue and its tyre pressures"><br><b>Your car</b><br>Pick your M2 F87, M3 F80 or M4 F82 in its factory colour. That car appears in the UDA apps.</td>
-<td width="50%" valign="top"><img src="images/tools-accent.png" alt="UDA Tools with violet selected as the accent colour and an example of an iDrive menu in violet"><br><b>iDrive colour</b><br>Choose the accent colour of the iDrive menus, or mix your own. The example on the left shows a menu in that colour.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="images/tools-snow.png" alt="UDA Tools with the snow effect switched on"><br><b>Effects</b><br>Snow, fireworks, falling leaves and 11 more, moving over the iDrive menus.</td>
-<td width="50%" valign="top"><img src="images/tools-report.png" alt="UDA Tools with SAVE REPORT selected"><br><b>Save a report</b><br>The versions and logs of the UDA apps in one file, without your VIN or location. Handy when something does not work.</td>
-</tr>
-</table>
+### Your car
+
+Pick your M2 F87, M3 F80 or M4 F82 in its factory colour. That car appears in the UDA apps.
+
+<img src="images/tools-car.png" alt="UDA Tools with an M4 F82 in San Marino Blue and its tyre pressures" width="720">
+
+### iDrive colour
+
+Choose the accent colour of the iDrive menus, or mix your own. The example on the left shows a menu in that colour.
+
+<img src="images/tools-accent.png" alt="UDA Tools with violet selected as the accent colour and an example of an iDrive menu in violet" width="720">
+
+### Effects
+
+Snow, fireworks, falling leaves and 11 more, moving over the iDrive menus.
+
+<img src="images/tools-snow.png" alt="UDA Tools with the snow effect switched on" width="720">
+
+### Save a report
+
+The versions and logs of the UDA apps in one file, without your VIN or location. Handy when something does not work.
+
+<img src="images/tools-report.png" alt="UDA Tools with SAVE REPORT selected" width="720">
 
 ## In development
 
 These apps run on our PC. We have not tested them in a car yet, so they can still change, and we give no dates.
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="images/service.png" alt="UDA Service with fault codes per control unit"><br><b>UDA Service</b><br>Fault codes per control unit, what service is due, and the service history.</td>
-<td width="50%" valign="top"><img src="images/garage.png" alt="UDA Garage with a picture of an M3 F80, mileage and last drive"><br><b>UDA Garage</b><br>A show screen for when you are parked, with a picture of your own car.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="images/drag.png" alt="UDA Drag with times for 0-100, 100-200 and 402 m"><br><b>UDA Drag</b><br>0-100, 100-200, 402 m and 100-0, timed without pressing a button. For the track.</td>
-<td width="50%" valign="top"><img src="images/dyno.png" alt="UDA Dyno comparing the power curves of two maps"><br><b>UDA Dyno</b><br>An estimate of power and torque at the wheels, always shown with its margin.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="images/drift.png" alt="UDA Drift with an estimated angle of 35 degrees and a score"><br><b>UDA Drift</b><br>Estimated drift angle and a score per run. For the track.</td>
-<td width="50%" valign="top"><img src="images/lights.png" alt="UDA Lights with a pattern for the rear fog lights"><br><b>UDA Lights</b><br>Light patterns for shows and the track, not for public roads.</td>
-</tr>
-</table>
+### UDA Service
+
+Fault codes per control unit, what service is due, and the service history.
+
+<img src="images/service.png" alt="UDA Service with fault codes per control unit" width="720">
+
+### UDA Garage
+
+A show screen for when you are parked, with a picture of your own car.
+
+<img src="images/garage.png" alt="UDA Garage with a picture of an M3 F80, mileage and last drive" width="720">
+
+### UDA Drag
+
+0-100, 100-200, 402 m and 100-0, timed without pressing a button. For the track.
+
+<img src="images/drag.png" alt="UDA Drag with times for 0-100, 100-200 and 402 m" width="720">
+
+### UDA Dyno
+
+An estimate of power and torque at the wheels, always shown with its margin.
+
+<img src="images/dyno.png" alt="UDA Dyno comparing the power curves of two maps" width="720">
+
+### UDA Drift
+
+Estimated drift angle and a score per run. For the track.
+
+<img src="images/drift.png" alt="UDA Drift with an estimated angle of 35 degrees and a score" width="720">
+
+### UDA Lights
+
+Light patterns for shows and the track, not for public roads.
+
+<img src="images/lights.png" alt="UDA Lights with a pattern for the rear fog lights" width="720">
 
 *All screens on this page are drawn by the apps themselves, with demo values. They show the versions we are building now, so details can still change.*
 

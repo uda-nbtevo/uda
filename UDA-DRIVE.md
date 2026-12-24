@@ -26,16 +26,21 @@ You choose what each part of the screen shows, with the iDrive controller and wi
 
 <img src="images/drive-own.gif" alt="Changing the left side of Dash from boost to tyre pressures in the settings of UDA Drive" width="960">
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="images/drive-own-1.png" alt="Dash with the SETTINGS button selected at the top right"><br><b>1. Open the settings.</b> Turn the controller to SETTINGS and press.</td>
-<td width="50%" valign="top"><img src="images/drive-own-2.png" alt="Settings of Dash with LEFT selected and that part framed in the preview"><br><b>2. Pick a spot.</b> Choose DASH, then LEFT, RIGHT or one of the three places at the bottom. A frame in the preview shows which part you are changing.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="images/drive-own-3.png" alt="List of values with TPMS selected and the tyre pressures already in the preview"><br><b>3. Turn to what you want to see.</b> The preview changes while you turn. Press to keep it.</td>
-<td width="50%" valign="top"><img src="images/drive-own-4.png" alt="Dash with the tyre pressures on the left"><br><b>4. Done.</b> Go back to Dash and your choice is there.</td>
-</tr>
-</table>
+**1. Open the settings.** Turn the controller to SETTINGS and press.
+
+<img src="images/drive-own-1.png" alt="Dash with the SETTINGS button selected at the top right" width="720">
+
+**2. Pick a spot.** Choose DASH, then LEFT, RIGHT or one of the three places at the bottom. A frame in the preview shows which part you are changing.
+
+<img src="images/drive-own-2.png" alt="Settings of Dash with LEFT selected and that part framed in the preview" width="720">
+
+**3. Turn to what you want to see.** The preview changes while you turn. Press to keep it.
+
+<img src="images/drive-own-3.png" alt="List of values with TPMS selected and the tyre pressures already in the preview" width="720">
+
+**4. Done.** Go back to Dash and your choice is there.
+
+<img src="images/drive-own-4.png" alt="Dash with the tyre pressures on the left" width="720">
 
 Left and right can show boost, tyre pressures (TPMS), a G-meter, oil pressure, speed, battery voltage, one temperature, or oil, water and gearbox temperature together. Track works the same way, with three columns.
 

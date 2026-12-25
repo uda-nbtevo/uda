@@ -85,7 +85,7 @@ async function pdf(c){            // one page with the card as JPEG
 function bewaar(b,naam){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=naam;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 async function toon(){
   const r=lees(location.hash); $('fout').textContent=location.hash.length>1?'This code is not complete. Scan it again.':'Open a run in UDA Drag or UDA Dyno, or a trip in UDA Drive, choose QR CODE and scan it with your phone.'; $('fout').hidden=!!r; $('kaart').hidden=$('knoppen').hidden=!r; if(!r) return;
-  const c=await teken(r), naam='UDA-'+({p1:'Dyno',r1:'Drive'}[r.s]||'Drag')+'-'+r.datum.split('/').reverse().join('')+'-'+r.uur.replace(':','');
+  const c=await teken(r), naam='UDA-'+({p1:'Dyno',r1:'Drive'}[r.s]||'Drag')+'-'+r.datum.split('/').reverse().join('')+(r.rit?'':'-'+r.uur.replace(':',''));
   const png=await blob(c,'image/png'), f=new File([png],naam+'.png',{type:'image/png'}); $('kaart').src=URL.createObjectURL(png);
   $('beeld').onclick=()=>bewaar(png,naam+'.png'); $('pdf').onclick=async()=>bewaar(await pdf(c),naam+'.pdf');
   $('deel').hidden=!(navigator.canShare&&navigator.canShare({files:[f]})); $('deel').onclick=()=>navigator.share({files:[f]}).catch(()=>{});

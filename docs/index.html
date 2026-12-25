@@ -15,18 +15,21 @@ button{flex:1;font:22px UDA,sans-serif;min-height:52px;padding:8px;border-radius
 // b1-<100-0 in m>-<time in tenths of a second>   braking, time 0 = not known
 // p1-<hp>-<Nm>-<margin %>-<ways>-<intake C>-<hPa>-<map>-<curve: hp/2 as 2 base 36 digits per point, 2700 rpm and up, step 250>
 //    intake: m5 = -5, x = not known; hPa: x = not known
+// r1-<km x10>-<minutes>-<max oil C>-<peak boost, bar x100>-<max rpm>-<best 0-100 in tenths>   a drive; x = not known, m5 = -5, 0-100 = 0: no run
 // always followed by -<ddmmyyhhmm>-<model>-<paint>-<roof>
 const $=i=>document.getElementById(i), W=1080, H=1920, BOVEN=222;   // 9:16; top 14% and bottom 20% stay empty for story buttons
 const wit='#f2f4f7', titel='#d8dce2', grijs='#b4bac4', blauw='#3aaeea', lijn='#2a2e35';
 const tiende=n=>(n/10).toFixed(1).replace('.',','), punt=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
 function lees(h){
-  const p=h.replace(/^#/,'').split('-'), s=p[0], tel={d1:5,b1:2,p1:8}[s]||0;
+  const p=h.replace(/^#/,'').split('-'), s=p[0], tel={d1:5,b1:2,p1:8,r1:6}[s]||0;
   if(!tel||p.length!==tel+5) return null;
   const v=p.slice(1,tel+1), [t,model,lak,dak]=p.slice(tel+1);
   if(!/^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])\d\d([01]\d|2[0-3])[0-5]\d$/.test(t)||![model,lak,dak].every(x=>/^[A-Za-z0-9]{1,6}$/.test(x))) return null;
   const r={s,datum:`${t.slice(0,2)}/${t.slice(2,4)}/20${t.slice(4,6)}`,uur:`${t.slice(6,8)}:${t.slice(8)}`,auto:`${model}-${lak}-${dak}`};
   if(s==='d1'){ if(!v.every(x=>/^\d{1,4}$/.test(x))) return null; r.tijd=v.map(Number); return r.tijd.some(Boolean)?r:null; }
   if(s==='b1'){ if(!v.every(x=>/^\d{1,3}$/.test(x))||!+v[0]) return null; r.rem=v.map(Number); return r; }
+  if(s==='r1'){ if(!v.slice(0,2).every(x=>/^\d{1,5}$/.test(x))||+v[0]<10||!/^(m?\d{1,3}|x)$/.test(v[2])||!/^(m?\d{1,3}|x)$/.test(v[3])||!/^(\d{1,5}|x)$/.test(v[4])||!/^(\d{1,4}|x)$/.test(v[5])) return null;
+    r.rit=v.map(x=>x==='x'?null:Number(x.replace('m','-'))); return r; }
   if(!v.slice(0,4).every(x=>/^\d{1,4}$/.test(x))||!/^(m?\d{1,3}|x)$/.test(v[4])||!/^(\d{3,4}|x)$/.test(v[5])||!/^[A-Z0-9]{1,8}$/.test(v[6])||!/^([a-z0-9]{2}){2,60}$/.test(v[7])) return null;
   [r.hp,r.nm,r.marge,r.ritten]=v.map(Number); r.graden=v[4]==='x'?null:Number(v[4].replace('m','-')); r.hpa=v[5]==='x'?null:Number(v[5]); r.map=v[6].replace(/^MAP(?=.)/,'MAP ');
   r.lijn=v[7].match(/../g).map(x=>parseInt(x,36)*2); return r;
@@ -42,10 +45,15 @@ async function teken(r){
   x.translate(0,BOVEN);
   const [logo,auto]=await Promise.all([beeld('uda-logo.svg'),beeld('cars/'+r.auto+'.webp').then(a=>a||beeld('cars/std-STD-BODY.webp'))]);
   if(logo) x.drawImage(logo,70,66,252,52);
-  t(r.s==='p1'?'DYNO':'DRAG',344,118,38,grijs); t(r.datum,W-70,118,44,titel,'right'); streep(154);
+  t({p1:'DYNO',r1:'DRIVE'}[r.s]||'DRAG',344,118,38,grijs); t(r.datum,W-70,118,44,titel,'right'); streep(154);
   const y0=r.s==='p1'?176:196, aw=r.s==='p1'?640:860;
   if(auto) x.drawImage(auto,(W-aw)/2,y0,aw,aw*.462);
-  if(r.s!=='p1'){
+  if(r.rit){
+    const [km,min,olie,druk,tpm,run]=r.rit;
+    t((km<10000?tiende(km).replace(',0',''):punt(Math.round(km/10)))+' km',70,764,190,wit); t(min+' min',W-70,764,80,titel,'right'); streep(808);
+    [['Best 0-100',run?tiende(run)+' s':''],['Peak boost',druk===null?'':(druk/100).toFixed(2).replace('.',',')+' bar'],['Max oil',olie===null?'':olie+' °C'],['Max rpm',tpm===null?'':punt(tpm)]]
+      .filter(a=>a[1]).forEach((a,i)=>{const y=894+i*100;t(a[0],70,y,56,titel);t(a[1],W-70,y,68,wit,'right')});
+  }else if(r.s!=='p1'){
     const n=r.rem?[['100-0 km/h',r.rem[0]],['TIME',r.rem[1]]].filter(a=>a[1]):['0-100 km/h','100-200 km/h','0-200 km/h','201 m','402 m'].map((a,i)=>[a,r.tijd[i]]).filter(a=>a[1]);
     t(n[0][0],70,754,64,titel); t(r.rem?'m':'s',W-70,754,72,titel,'right'); t(r.rem?r.rem[0]:tiende(n[0][1]),W-(r.rem?134:112),754,190,wit,'right'); streep(804);
     n.slice(1).forEach((a,i)=>{const y=890+i*100;t(a[0],70,y,54,titel);t(tiende(a[1])+' s',W-70,y,70,wit,'right')});
@@ -60,7 +68,7 @@ async function teken(r){
     const e=r.lijn.length-1, ya=Y(nm[e]), yb=Y(r.lijn[e]), m=(ya+yb)/2; t('Nm',W-106,(yb-ya<40?m-20:ya)+12,36,titel); t('hp',W-106,(yb-ya<40?m+20:yb)+12,36,blauw);
     streep(1126); t(r.map,70,1196,52,wit); t('+/- '+r.marge+' %',W/2,1196,52,wit,'center'); t([r.graden===null?'':r.graden+' °C',r.hpa===null?'':punt(r.hpa)+' hPa'].filter(Boolean).join(' · '),W-70,1196,52,wit,'right');
   }
-  streep(1262); t(r.s!=='p1'?'MEASURED BY THE CAR':'ESTIMATED AT THE WHEELS'+(r.ritten===2?', BOTH WAYS':', ONE WAY'),70,1312,34,grijs); t(r.uur,W-70,1312,34,grijs,'right');
+  streep(1262); t(r.s!=='p1'?'MEASURED BY THE CAR':'ESTIMATED AT THE WHEELS'+(r.ritten===2?', BOTH WAYS':', ONE WAY'),70,1312,34,grijs); if(!r.rit) t(r.uur,W-70,1312,34,grijs,'right');
   return c;
 }
 const blob=(c,s)=>new Promise(k=>c.toBlob(k,s,.93));
@@ -76,8 +84,8 @@ async function pdf(c){            // one page with the card as JPEG
 }
 function bewaar(b,naam){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=naam;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 async function toon(){
-  const r=lees(location.hash); $('fout').textContent=location.hash.length>1?'This code is not complete. Scan it again.':'Open a run in UDA Drag or UDA Dyno, choose QR CODE and scan it with your phone.'; $('fout').hidden=!!r; $('kaart').hidden=$('knoppen').hidden=!r; if(!r) return;
-  const c=await teken(r), naam='UDA-'+(r.s==='p1'?'Dyno':'Drag')+'-'+r.datum.split('/').reverse().join('')+'-'+r.uur.replace(':','');
+  const r=lees(location.hash); $('fout').textContent=location.hash.length>1?'This code is not complete. Scan it again.':'Open a run in UDA Drag or UDA Dyno, or a trip in UDA Drive, choose QR CODE and scan it with your phone.'; $('fout').hidden=!!r; $('kaart').hidden=$('knoppen').hidden=!r; if(!r) return;
+  const c=await teken(r), naam='UDA-'+({p1:'Dyno',r1:'Drive'}[r.s]||'Drag')+'-'+r.datum.split('/').reverse().join('')+'-'+r.uur.replace(':','');
   const png=await blob(c,'image/png'), f=new File([png],naam+'.png',{type:'image/png'}); $('kaart').src=URL.createObjectURL(png);
   $('beeld').onclick=()=>bewaar(png,naam+'.png'); $('pdf').onclick=async()=>bewaar(await pdf(c),naam+'.pdf');
   $('deel').hidden=!(navigator.canShare&&navigator.canShare({files:[f]})); $('deel').onclick=()=>navigator.share({files:[f]}).catch(()=>{});
